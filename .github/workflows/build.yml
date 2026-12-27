@@ -9,8 +9,17 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v3
         with: { gradle-version: "8.7" }
-      - run: gradle assembleDebug
+      - run: |
+          for z in *.zip; do [ -f "$z" ] && unzip -o "$z"; done
+          f=$(find . -name 'settings.gradle*' | head -1)
+          if [ -z "$f" ]; then
+            echo "Project files are missing. Found:"
+            find . -type f -not -path './.git/*'
+            exit 1
+          fi
+          cd "$(dirname "$f")"
+          gradle assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: ArtFilter-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: "**/app-debug.apk"
